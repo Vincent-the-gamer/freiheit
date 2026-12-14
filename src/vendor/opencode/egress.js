@@ -65,12 +65,12 @@ import { restrictPermissions } from './open-external.js'
 /** The loopback address the relay listens on. Never a routable one. */
 const RELAY_HOST = '127.0.0.1'
 /** Carries the absolute target URL from `egressFetch` to the relay. */
-const TARGET_HEADER = 'x-ofm-egress-target'
+const TARGET_HEADER = 'x-freiheit-egress-target'
 /** Carries this start's relay key. Every listen mints one, `egressFetch` is the
  *  only thing that learns it, and a request without it is not the plugin — it
  *  is refused before a single dial, so the loopback port is nobody's open
  *  proxy. Never forwarded upstream: the relay strips it like the target. */
-const KEY_HEADER = 'x-ofm-egress-key'
+const KEY_HEADER = 'x-freiheit-egress-key'
 /** One dial (connect, CONNECT response, socks5 handshake, TLS) gets this long. */
 const DIAL_TIMEOUT_MS = 10_000
 /** A freshly spawned mihomo gets this long to open its mixed port. */
@@ -202,21 +202,21 @@ export async function egressFetch(url, init) {
   // through a second transport: a prior request may already have spent tokens.
   const officialFreeLane = targetUrl.protocol === 'https:' && targetUrl.hostname === 'opencode.ai'
     && (targetUrl.port === '' || targetUrl.port === '443') && targetUrl.pathname.startsWith('/inference/')
-  const transport = process.env.OUR_FREE_MODEL_FREE_TRANSPORT ?? 'auto'
+  const transport = process.env.FREIHEIT_FREE_TRANSPORT ?? 'auto'
   if (officialFreeLane) {
     // Lane exit priority: the user's per-lane address first (issue #708's
     // method, made explicit), then the global egress outlet, then the
     // environment's HTTP(S)_PROXY, then direct. A per-lane address deliberately
     // bypasses the global outlet: the point of setting one is that this lane
     // exits somewhere else than everything else.
-    const laneProxy = freeLaneProxy ?? (relay !== null ? new URL(`http://ofm:${relay.key}@${RELAY_HOST}:${relay.port}`) : envProxyFor(targetUrl.hostname) ?? null)
+    const laneProxy = freeLaneProxy ?? (relay !== null ? new URL(`http://freiheit:${relay.key}@${RELAY_HOST}:${relay.port}`) : envProxyFor(targetUrl.hostname) ?? null)
     const isPost = (init?.method ?? (url instanceof Request ? url.method : 'GET')).toUpperCase() !== 'GET'
     if (transport === 'node') {
       if (relay !== null && relay.dead) throw new Error('the configured egress relay is not running')
       if (laneProxy !== null) return laneProxiedFetch(url, init, laneProxy)
       return fetch(url, init)
     }
-    if (transport !== 'auto' && transport !== 'bun') throw new Error('OUR_FREE_MODEL_FREE_TRANSPORT must be auto, bun, or node')
+    if (transport !== 'auto' && transport !== 'bun') throw new Error('FREIHEIT_FREE_TRANSPORT must be auto, bun, or node')
     // The GET listing may ride Node: it is a read, not an inference turn, and
     // a machine without Bun must still be able to learn the roster (a missing
     // Bun used to blind the whole catalog). Only the POST inference keeps the
@@ -237,7 +237,7 @@ export async function egressFetch(url, init) {
     if (!executable) {
       // This sentence is the user's only answer until they install Bun, so it
       // carries the fix inline, bilingually, without an "upstream failed" wrap.
-      const error = new Error('OpenCode 免费车道推理需要本机 Bun：请安装 Bun（https://bun.sh 或 npm i -g bun）后重试，或把 Bun 可执行文件路径写入 OUR_FREE_MODEL_BUN 环境变量。/ Install Bun or set OUR_FREE_MODEL_BUN to its executable path (OUR_FREE_MODEL_FREE_TRANSPORT=node restores the legacy transport).')
+      const error = new Error('OpenCode 免费车道推理需要本机 Bun：请安装 Bun（https://bun.sh 或 npm i -g bun）后重试，或把 Bun 可执行文件路径写入 FREIHEIT_BUN 环境变量。/ Install Bun or set FREIHEIT_BUN to its executable path (FREIHEIT_FREE_TRANSPORT=node restores the legacy transport).')
       error.laneConfig = true
       throw error
     }
@@ -378,7 +378,7 @@ export async function startEgressRelay({ config, dataDir, log = () => {}, onDead
     // outlet any local process can borrow is an outlet that will be borrowed.
     // Only this module's dialer ever learns this credential — it rides in the
     // outlet URL below, never in the rendered config the user can read.
-    const outletAuth = `ofm:${randomBytes(12).toString('hex')}`
+    const outletAuth = `freiheit:${randomBytes(12).toString('hex')}`
     const configPath = path.join(dir, 'mihomo.yaml')
     fs.writeFileSync(configPath, renderMihomoConfig({
       subscription: url,
@@ -570,8 +570,8 @@ function relayConnect(req, client, head) {
   const authorization = String(req.headers['proxy-authorization'] ?? '')
   let credential = ''
   if (/^Basic /i.test(authorization)) credential = Buffer.from(authorization.slice(6), 'base64').toString('utf8')
-  if (!relay || relay.dead || !sameSecret(credential, `ofm:${relay.key}`)) {
-    client.end('HTTP/1.1 407 Proxy Authentication Required\r\nConnection: close\r\nProxy-Authenticate: Basic realm="ofm"\r\n\r\n')
+  if (!relay || relay.dead || !sameSecret(credential, `freiheit:${relay.key}`)) {
+    client.end('HTTP/1.1 407 Proxy Authentication Required\r\nConnection: close\r\nProxy-Authenticate: Basic realm="freiheit"\r\n\r\n')
     return
   }
   if (String(req.url).toLowerCase() !== 'opencode.ai:443') {
@@ -930,7 +930,7 @@ function sameSecret(given, expected) {
  */
 export function renderMihomoConfig({ subscription, mixedPort, apiPort, secret, auth, logFile }) {
   return [
-    '# Managed by dsh-our-free-model. Edits are overwritten on the next sync.',
+    '# Managed by dsh-freiheit. Edits are overwritten on the next sync.',
     `mixed-port: ${mixedPort}`,
     // The outlet serves this plugin alone: a private loopback listener with no
     // LAN exposure, no system proxy and no TUN — only `egressFetch` reroutes.
@@ -960,7 +960,7 @@ export function renderMihomoConfig({ subscription, mixedPort, apiPort, secret, a
     '      timeout: 5000',
     '      expected-status: 204',
     'proxy-groups:',
-    '  - name: ofm-outlet',
+    '  - name: freiheit-outlet',
     '    type: url-test',
     '    use:',
     '      - egress',
@@ -968,7 +968,7 @@ export function renderMihomoConfig({ subscription, mixedPort, apiPort, secret, a
     '    interval: 300',
     '    tolerance: 50',
     'rules:',
-    '  - MATCH,ofm-outlet',
+    '  - MATCH,freiheit-outlet',
     '',
   ].join('\n')
 }
@@ -1078,7 +1078,7 @@ export function outletLabel(url) {
 export async function readOutletSelection(relay, { timeoutMs = 4000 } = {}) {
   const managed = relay?.managed
   if (managed === null || managed === undefined) return null
-  const group = await controllerJson(managed, '/proxies/ofm-outlet', timeoutMs)
+  const group = await controllerJson(managed, '/proxies/freiheit-outlet', timeoutMs)
   const node = typeof group?.now === 'string' ? group.now : ''
   if (node === '') return null
   // The winner's own reading is the number url-test ranked on. Nodes that came

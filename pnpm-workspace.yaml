@@ -1,9 +1,0 @@
-packages:
-  - playground
-  - docs
-  - packages/*
-  - examples/*
-allowBuilds:
-  esbuild: true
-minimumReleaseAgeExclude:
-  - cac@7.1.1

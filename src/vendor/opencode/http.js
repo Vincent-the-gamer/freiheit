@@ -337,7 +337,7 @@ export function classifyStreamFailure(error, signal) {
   if (signal?.aborted === true || error?.name === "AbortError")
     return new UpstreamError("request aborted", CODE.aborted);
   return new UpstreamError(
-    `our-free-model: upstream stream read failed: ${error?.message ?? error}${transportCause(error)}`,
+    `freiheit: upstream stream read failed: ${error?.message ?? error}${transportCause(error)}`,
     CODE.transport,
   );
 }
@@ -363,7 +363,7 @@ async function headRead(reader, signal, deadline) {
       () =>
         reject(
           new UpstreamError(
-            "our-free-model: upstream sent no bytes before its deadline",
+            "freiheit: upstream sent no bytes before its deadline",
             CODE.timeout,
           ),
         ),
@@ -562,7 +562,7 @@ export async function postStreamed({
       });
     }
     throw new UpstreamError(
-      `our-free-model: upstream request failed: ${error?.message ?? error}${transportCause(error)}`,
+      `freiheit: upstream request failed: ${error?.message ?? error}${transportCause(error)}`,
       CODE.transport,
     );
   }
@@ -591,7 +591,7 @@ export async function postStreamed({
   }
   if (response.body === null)
     throw new UpstreamError(
-      "our-free-model: upstream returned no body",
+      "freiheit: upstream returned no body",
       CODE.empty,
     );
 
@@ -605,7 +605,7 @@ export async function postStreamed({
   const shape = sniffBody(head.text);
   if (shape === "empty")
     throw new UpstreamError(
-      "our-free-model: upstream returned no body",
+      "freiheit: upstream returned no body",
       CODE.empty,
     );
   if (shape === "sse") {
@@ -626,7 +626,7 @@ export async function postStreamed({
       );
     }
     throw new UpstreamError(
-      `our-free-model: unexpected non-SSE response: ${text.slice(0, 200)}`,
+      `freiheit: unexpected non-SSE response: ${text.slice(0, 200)}`,
       CODE.server,
       { status: response.status },
     );
@@ -636,7 +636,7 @@ export async function postStreamed({
     payload = JSON.parse(text);
   } catch {
     throw new UpstreamError(
-      `our-free-model: unexpected non-SSE response: ${text.slice(0, 200)}`,
+      `freiheit: unexpected non-SSE response: ${text.slice(0, 200)}`,
       CODE.server,
       { status: response.status },
     );
@@ -716,7 +716,7 @@ export async function readSse(
           stop();
           reject(
             new UpstreamError(
-              "our-free-model: upstream stream idle past its deadline",
+              "freiheit: upstream stream idle past its deadline",
               CODE.timeout,
             ),
           );
@@ -806,7 +806,7 @@ export async function readSse(
       if (done) break;
       if (Date.now() > deadline)
         throw new UpstreamError(
-          "our-free-model: upstream stream idle past its deadline",
+          "freiheit: upstream stream idle past its deadline",
           CODE.timeout,
         );
       if (value !== undefined)
@@ -899,11 +899,11 @@ export async function getJson(
       throw new UpstreamError("request aborted", CODE.aborted);
     if (error?.name === "AbortError")
       throw new UpstreamError(
-        "our-free-model: upstream GET timed out",
+        "freiheit: upstream GET timed out",
         CODE.timeout,
       );
     throw new UpstreamError(
-      `our-free-model: upstream GET failed: ${error?.message ?? error}${transportCause(error)}`,
+      `freiheit: upstream GET failed: ${error?.message ?? error}${transportCause(error)}`,
       CODE.transport,
     );
   } finally {

@@ -8,5 +8,5 @@ export async function listKiloModels(): Promise<any[]> {
 }
 
 export { postKiloStreamed }
-export const KILO_BASE = (process.env.OUR_FREE_MODEL_KILO_BASE ?? 'https://ai-gateway.kilo.ai/api/v1').replace(/\/+$/, '')
+export const KILO_BASE = (process.env.FREIHEIT_KILO_BASE ?? 'https://ai-gateway.kilo.ai/api/v1').replace(/\/+$/, '')
 export function kiloEndpoint() { return '/chat/completions' }

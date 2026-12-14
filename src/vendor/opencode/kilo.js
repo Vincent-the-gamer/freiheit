@@ -31,13 +31,13 @@ const TURN_TIMEOUT_MS = 300000
  * catalog and stays as the override/fallback). Overridable for the offline
  * suite and the live probes, like the free lane's base.
  */
-export const KILO_BASE = (process.env.OUR_FREE_MODEL_KILO_BASE ?? 'https://ai-gateway.kilo.ai/api/v1').replace(/\/+$/, '')
+export const KILO_BASE = (process.env.FREIHEIT_KILO_BASE ?? 'https://ai-gateway.kilo.ai/api/v1').replace(/\/+$/, '')
 
 /** The attribution headers Kilo's own clients send; documented optional, and a
  *  gateway that ranks by referrer sees the plugin, not a spoofed editor. */
 const KILO_ATTRIBUTION = {
   'http-referer': 'https://kilo.ai/',
-  'x-title': 'Our Free Model',
+  'x-title': 'Freiheit',
 }
 
 /**
@@ -66,7 +66,7 @@ export async function fetchKiloListing({ signal, timeoutMs = LISTING_TIMEOUT_MS 
   try {
     const headers = {
       accept: 'application/json',
-      'user-agent': 'dsh-our-free-model',
+      'user-agent': 'dsh-freiheit',
       ...KILO_ATTRIBUTION,
       ...(listingETag !== null ? { 'if-none-match': listingETag } : {}),
     }
@@ -113,7 +113,7 @@ export async function postKiloStreamed({ body, signal, onData, timeoutMs = TURN_
   try {
     response = await kiloFetch(`${KILO_BASE}/chat/completions`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'text/event-stream', 'user-agent': 'dsh-our-free-model', ...KILO_ATTRIBUTION },
+      headers: { 'content-type': 'application/json', accept: 'text/event-stream', 'user-agent': 'dsh-freiheit', ...KILO_ATTRIBUTION },
       body: bodyText,
       redirect: 'error',
       signal,

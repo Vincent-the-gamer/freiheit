@@ -53,7 +53,7 @@ let workerPath;
  * The file lives under the plugin's own data directory rather than the OS temp
  * directory, and its existence is re-checked on every call. Both details are
  * load-bearing: the path used to be memoized into `tmpdir()`, so a temp sweep
- * that deleted `ofm-bun-worker-*` left every later request in that process
+ * that deleted `freiheit-bun-worker-*` left every later request in that process
  * failing with `Bun worker failed before completing the response` — bun exits 1
  * on a missing entry script, before it can reach the network — until the whole
  * plugin was restarted. Re-materializing a missing file makes the sweep
@@ -71,7 +71,7 @@ export function bunWorkerPath() {
   } catch {
     // mkdir may succeed for an existing directory even when writing the worker
     // fails. Both operations must be covered by the fallback.
-    const dir = mkdtempSync(join(tmpdir(), "ofm-bun-worker-"));
+    const dir = mkdtempSync(join(tmpdir(), "freiheit-bun-worker-"));
     workerPath = join(dir, "worker.mjs");
     writeFileSync(workerPath, WORKER_SOURCE, { mode: 0o600 });
   }
@@ -82,7 +82,7 @@ export function bunWorkerPath() {
 export function findBunExecutable() {
   const name = process.platform === "win32" ? "bun.exe" : "bun";
   const candidates = [
-    process.env.OUR_FREE_MODEL_BUN,
+    process.env.FREIHEIT_BUN,
     process.env.BUN_INSTALL && join(process.env.BUN_INSTALL, "bin", name),
     join(homedir(), ".bun", "bin", name),
     ...(process.env.PATH || "")
@@ -117,7 +117,7 @@ export async function bunFetch(url, init = {}, options = {}) {
   const executable = options.executable || findBunExecutable();
   if (!executable)
     throw new Error(
-      "Bun executable not found; set OUR_FREE_MODEL_BUN to a native executable.",
+      "Bun executable not found; set FREIHEIT_BUN to a native executable.",
     );
   if (
     init.body != null &&

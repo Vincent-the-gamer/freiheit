@@ -136,7 +136,7 @@ export class JsonStore {
       if (!this.writeFailed) {
         this.writeFailed = true;
         this.log?.(
-          `our-free-model: could not persist ${path.basename(this.file)} (${error?.message ?? error}); changes are kept in memory only`,
+          `freiheit: could not persist ${path.basename(this.file)} (${error?.message ?? error}); changes are kept in memory only`,
         );
       }
     }

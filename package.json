@@ -1,6 +1,6 @@
 {
   "name": "freiheit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "OpenAI/Anthropic compatible CLI aggregating free model sources (OpenCode Zen + Kilo).",
   "author": "Vincent-the-gamer",
@@ -28,8 +28,6 @@
     }
   },
   "scripts": {
-    "dev": "tsx src/cli.ts",
-    "tsx": "tsx",
     "build": "tsdown",
     "test": "vitest",
     "dep": "taze major -I"
@@ -52,10 +50,9 @@
     "cac": "^7.1.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "taze": "^21.3.0",
-    "tsdown": "^0.23.7",
-    "tsx": "^4.23.15",
+    "tsdown": "^0.23.10",
     "typescript": "^7.0.2"
   }
 }
